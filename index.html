@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <!-- Настройки страницы и подключение таблицы стилей -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Assembler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="app">
+
+        <!-- Левая панель: логотип, навигация и индикатор хранилища -->
+        <aside class="sidebar">
+
+            <div class="logo">
+                <a href="#" class="logo-icon profile-link" data-view="profile" aria-label="Открыть профиль" title="Профиль">👤</a>
+                <span>File<span class="purple">Assembler</span></span>
+            </div>
+
+            <nav class="navigation">
+
+                <p class="nav-title">ГЛАВНОЕ</p>
+
+                <a href="#" class="nav-item active" data-view="home">
+                    <span>⌂</span> Главная
+                </a>
+
+                <a href="#" class="nav-item" data-view="files">
+                    <span>▣</span> Все файлы
+                </a>
+
+                <a href="#" class="nav-item" data-view="favorites">
+                    <span>☆</span> Избранное
+                </a>
+
+                <a href="#" class="nav-item" data-view="recent">
+                    <span>◷</span> Недавние
+                </a>
+
+                <a href="#" class="nav-item" data-view="trash">
+                    <span>▤</span> Корзина
+                </a>
+
+                <hr class="nav-divider">
+                <p class="nav-title">ОТДЕЛЫ</p>
+
+                <a href="#" class="nav-item" data-view="study">
+                    <span class="dot purple-dot"></span>
+                    Учёба
+                </a>
+
+                <a href="#" class="nav-item" data-view="work">
+                    <span class="dot blue-dot"></span>
+                    Работа
+                </a>
+
+                <a href="#" class="nav-item" data-view="games">
+                    <span class="dot green-dot"></span>
+                    Игры
+                </a>
+
+                <a href="#" class="nav-item" data-view="personal">
+                    <span class="dot orange-dot"></span>
+                    Личное
+                </a>
+
+                <div id="custom-departments"></div>
+
+                <a href="#" class="nav-item" data-view="departments">
+                    <span>＋</span> Добавить отдел
+                </a>
+
+                <hr class="nav-divider">
+                <p class="nav-title">НАСТРОЙКИ</p>
+
+                <a href="#" class="nav-item" data-view="settings">
+                    <span>⚙</span> Настройки
+                </a>
+
+                <a href="#" class="nav-item" data-view="help">
+                    <span>?</span> Помощь
+                </a>
+
+            </nav>
+
+            <div class="storage">
+                <p>Хранилище</p>
+                <span id="storage-usage">Расчёт...</span>
+                <div class="storage-bar">
+                    <div class="storage-progress" id="storage-progress"></div>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Правая часть интерфейса: шапка и меняющееся содержимое -->
+        <main class="main">
+
+            <!-- Шапка -->
+            <header class="header">
+
+                <div class="search">
+                    <span>⌕</span>
+                    <input id="file-search" type="search" placeholder="Поиск по файлам...">
+                </div>
+
+                <div class="header-actions">
+                    <button class="theme-button" id="theme-toggle" type="button" aria-label="Тема: как на устройстве">
+                        <span id="theme-icon" aria-hidden="true">◐</span>
+                        <span id="theme-label">Как на устройстве</span>
+                    </button>
+                </div>
+
+            </header>
+
+            <!-- Начальный экран; app.js заменяет его при выборе раздела -->
+            <section class="content" id="content-panel" aria-live="polite"></section>
+
+        </main>
+
+    </div>
+
+    <input id="browser-file-input" type="file" multiple hidden>
+    <input id="folder-directory-input" type="file" webkitdirectory directory multiple hidden>
+
+    <!-- Форма добавления и редактирования файлов и папок -->
+    <dialog class="editor-dialog" id="item-dialog">
+        <form id="item-form">
+            <h2 id="dialog-title">Добавить элемент</h2>
+
+            <label for="item-name">Название</label>
+            <input id="item-name" name="name" type="text" required maxlength="160">
+
+            <div id="document-format-field" hidden>
+                <label for="document-format">Формат файла</label>
+                <select id="document-format" name="format">
+                    <option value="text">Текстовый файл (TXT или любое расширение)</option>
+                    <option value="pdf">PDF</option>
+                    <option value="docx">Word (DOCX)</option>
+                    <option value="xlsx">Excel (XLSX)</option>
+                    <option value="pptx">PowerPoint (PPTX)</option>
+                </select>
+                <small id="document-format-hint">Для XLSX разделяйте столбцы табуляцией, а строки — переносом строки.</small>
+            </div>
+
+            <div id="text-editor-field" hidden>
+                <label for="item-content">Содержимое файла</label>
+                <textarea id="item-content" name="content" rows="12"></textarea>
+            </div>
+
+            <div id="pptx-editor-field" hidden>
+                <label>Слайды презентации</label>
+                <div id="pptx-slides"></div>
+                <button class="secondary-button" type="button" data-action="add-pptx-slide">＋ Добавить слайд</button>
+                <small>Редактируйте заголовок и текст каждого слайда. Сохранение обновит PPTX-файл.</small>
+            </div>
+
+            <div id="file-picker-field">
+                <label for="item-file">Файл с компьютера</label>
+                <input id="item-file" name="file" type="file">
+                <small id="file-picker-hint">Выберите файл для загрузки в хранилище браузера.</small>
+            </div>
+
+            <div id="location-field">
+                <label for="item-location">Папка</label>
+                <select id="item-location" name="parentId"></select>
+            </div>
+
+            <p class="form-error" id="form-error" role="alert"></p>
+
+            <div class="dialog-actions">
+                <button class="secondary-button" type="button" data-action="close-dialog">Отмена</button>
+                <button class="primary-button" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </dialog>
+
+    <!-- Подключаем логику после разметки, чтобы элементы уже существовали -->
+    <script src="app.js"></script>
+
+</body>
+</html>
